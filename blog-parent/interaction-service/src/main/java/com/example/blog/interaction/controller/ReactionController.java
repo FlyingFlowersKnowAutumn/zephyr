@@ -15,11 +15,20 @@ public class ReactionController {
 
     private final ReactionService reactionService;
 
+    /** 确保已点赞（幂等：重复调用结果不变，不会翻转） */
     @PostMapping("/api/v1/articles/{id}/reaction")
-    public Result<ReactionResponseDTO> toggleReaction(
+    public Result<ReactionResponseDTO> setReaction(
             @PathVariable String id,
             @RequestHeader("X-User-Id") String userId) {
-        return Result.success(reactionService.toggleReaction(id, userId));
+        return Result.success(reactionService.setReaction(id, userId, true));
+    }
+
+    /** 确保未点赞（幂等：未点赞时调用也是成功） */
+    @DeleteMapping("/api/v1/articles/{id}/reaction")
+    public Result<ReactionResponseDTO> removeReaction(
+            @PathVariable String id,
+            @RequestHeader("X-User-Id") String userId) {
+        return Result.success(reactionService.setReaction(id, userId, false));
     }
 
     @GetMapping("/api/v1/articles/{id}/reaction")

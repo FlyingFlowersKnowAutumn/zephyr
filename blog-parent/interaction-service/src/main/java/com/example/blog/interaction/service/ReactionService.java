@@ -12,7 +12,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Slf4j
@@ -24,29 +23,32 @@ public class ReactionService {
     private final ArticleStatsClient articleStatsClient;
     private final ArticleClient articleClient;
 
+    /**
+     * 幂等地设置点赞状态：把「这个用户对这篇文章的点赞」设为 {@code liked}，重复调用结果不变。
+     *
+     * <p>以前是 toggle，调两次等于没调，网络重试或双击就会翻转；
+     * 现在由调用方（POST / DELETE）明确表达目标状态，语义是「确保是 / 确保不是」。
+     *
+     * @param liked true=确保已点赞，false=确保未点赞
+     */
     @Transactional
-    public ReactionResponseDTO toggleReaction(String articleId, String userId) {
+    public ReactionResponseDTO setReaction(String articleId, String userId, boolean liked) {
         UUID articleUuid = UUID.fromString(articleId);
         UUID userUuid = UUID.fromString(userId);
-        Optional<Reaction> existing = reactionRepository.findByUserIdAndArticleId(userUuid, articleUuid);
 
-        if (existing.isPresent()) {
-            reactionRepository.delete(existing.get());
-            long count = reactionRepository.countByArticleId(articleUuid);
-            articleStatsClient.syncLikeCount(articleId, count);
-            log.info("Reaction removed: articleId={}, userId={}, total={}", articleId, userId, count);
-            return ReactionResponseDTO.builder().liked(false).likeCount(count).build();
+        if (liked) {
+            // 已存在时数据库会跳过，不抛异常；不依赖应用层判断，并发下同样安全
+            reactionRepository.insertIfAbsent(userUuid, articleUuid);
         } else {
-            Reaction reaction = Reaction.builder()
-                    .articleId(articleUuid)
-                    .userId(userUuid)
-                    .build();
-            reactionRepository.save(reaction);
-            long count = reactionRepository.countByArticleId(articleUuid);
-            articleStatsClient.syncLikeCount(articleId, count);
-            log.info("Reaction added: articleId={}, userId={}, total={}", articleId, userId, count);
-            return ReactionResponseDTO.builder().liked(true).likeCount(count).build();
+            reactionRepository.deleteByUserIdAndArticleId(userUuid, articleUuid);
         }
+
+        // 以数据库真实状态为准，不假设上面的写操作一定改变了什么
+        boolean current = reactionRepository.existsByUserIdAndArticleId(userUuid, articleUuid);
+        long count = reactionRepository.countByArticleId(articleUuid);
+        articleStatsClient.syncLikeCount(articleId, count);
+        log.info("Reaction set: articleId={}, userId={}, liked={}, total={}", articleId, userId, current, count);
+        return ReactionResponseDTO.builder().liked(current).likeCount(count).build();
     }
 
     @Transactional(readOnly = true)

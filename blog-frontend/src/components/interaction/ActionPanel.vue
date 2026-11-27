@@ -225,8 +225,8 @@ function isAuthor(comment: CommentDTO): boolean {
   return comment.userId === props.articleAuthorId
 }
 
-// 点赞/收藏是 toggle 语义：连点两次等于取消又点赞，网络慢时用户很容易连点，
-// 所以请求期间直接忽略后续点击，避免状态来回翻转。
+// 点赞/收藏接口现在是幂等的（POST = 确保是，DELETE = 确保否），连点不会翻转；
+// 请求期间仍然忽略后续点击，避免并发请求把本地状态改乱。
 const togglingLike = ref(false)
 const togglingFavorite = ref(false)
 
@@ -234,7 +234,7 @@ async function toggleLike() {
   if (!authStore.isLoggedIn || togglingLike.value) return
   togglingLike.value = true
   try {
-    const result = await reactionApi.toggleReaction(props.articleId)
+    const result = await reactionApi.setReaction(props.articleId, !liked.value)
     if (result.code === 0 && result.data) {
       liked.value = result.data.liked
       likeCount.value = result.data.likeCount
@@ -248,7 +248,7 @@ async function toggleFavorite() {
   if (!authStore.isLoggedIn || togglingFavorite.value) return
   togglingFavorite.value = true
   try {
-    const result = await favoriteApi.toggleFavorite(props.articleId)
+    const result = await favoriteApi.setFavorite(props.articleId, !favorited.value)
     if (result.code === 0 && result.data) {
       favorited.value = result.data.favorited
       favoriteCount.value = result.data.favoriteCount

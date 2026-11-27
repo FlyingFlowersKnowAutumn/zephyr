@@ -11,7 +11,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Slf4j
@@ -22,27 +21,26 @@ public class FavoriteService {
     private final FavoriteRepository favoriteRepository;
     private final ArticleClient articleClient;
 
+    /**
+     * 幂等地设置收藏状态：把「这个用户对这篇文章的收藏」设为 {@code favorited}，重复调用结果不变。
+     *
+     * @param favorited true=确保已收藏，false=确保未收藏
+     */
     @Transactional
-    public FavoriteResponseDTO toggleFavorite(String articleId, String userId) {
+    public FavoriteResponseDTO setFavorite(String articleId, String userId, boolean favorited) {
         UUID articleUuid = UUID.fromString(articleId);
         UUID userUuid = UUID.fromString(userId);
-        Optional<Favorite> existing = favoriteRepository.findByUserIdAndArticleId(userUuid, articleUuid);
 
-        if (existing.isPresent()) {
-            favoriteRepository.delete(existing.get());
-            long count = favoriteRepository.countByArticleId(articleUuid);
-            log.info("Favorite removed: articleId={}, userId={}", articleId, userId);
-            return FavoriteResponseDTO.builder().favorited(false).favoriteCount(count).build();
+        if (favorited) {
+            favoriteRepository.insertIfAbsent(userUuid, articleUuid);
         } else {
-            Favorite favorite = Favorite.builder()
-                    .articleId(articleUuid)
-                    .userId(userUuid)
-                    .build();
-            favoriteRepository.save(favorite);
-            long count = favoriteRepository.countByArticleId(articleUuid);
-            log.info("Favorite added: articleId={}, userId={}", articleId, userId);
-            return FavoriteResponseDTO.builder().favorited(true).favoriteCount(count).build();
+            favoriteRepository.deleteByUserIdAndArticleId(userUuid, articleUuid);
         }
+
+        boolean current = favoriteRepository.existsByUserIdAndArticleId(userUuid, articleUuid);
+        long count = favoriteRepository.countByArticleId(articleUuid);
+        log.info("Favorite set: articleId={}, userId={}, favorited={}, total={}", articleId, userId, current, count);
+        return FavoriteResponseDTO.builder().favorited(current).favoriteCount(count).build();
     }
 
     @Transactional(readOnly = true)

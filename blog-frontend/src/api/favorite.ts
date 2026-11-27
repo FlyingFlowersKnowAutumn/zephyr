@@ -1,8 +1,13 @@
 import axios from './index'
 import type { FavoriteResponseDTO, Result, UserArticleDTO } from '@/types'
 
-export async function toggleFavorite(articleId: string): Promise<Result<FavoriteResponseDTO>> {
-  const response = await axios.post(`/v1/articles/${articleId}/favorite`)
+/**
+ * 幂等地设置收藏状态。
+ * favorited=true → POST（确保已收藏）；favorited=false → DELETE（确保未收藏）。
+ */
+export async function setFavorite(articleId: string, favorited: boolean): Promise<Result<FavoriteResponseDTO>> {
+  const url = `/v1/articles/${articleId}/favorite`
+  const response = favorited ? await axios.post(url) : await axios.delete(url)
   return response.data
 }
 

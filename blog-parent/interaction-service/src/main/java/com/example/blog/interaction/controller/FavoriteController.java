@@ -15,11 +15,20 @@ public class FavoriteController {
 
     private final FavoriteService favoriteService;
 
+    /** 确保已收藏（幂等：重复调用结果不变，不会翻转） */
     @PostMapping("/api/v1/articles/{id}/favorite")
-    public Result<FavoriteResponseDTO> toggleFavorite(
+    public Result<FavoriteResponseDTO> setFavorite(
             @PathVariable String id,
             @RequestHeader("X-User-Id") String userId) {
-        return Result.success(favoriteService.toggleFavorite(id, userId));
+        return Result.success(favoriteService.setFavorite(id, userId, true));
+    }
+
+    /** 确保未收藏（幂等：未收藏时调用也是成功） */
+    @DeleteMapping("/api/v1/articles/{id}/favorite")
+    public Result<FavoriteResponseDTO> removeFavorite(
+            @PathVariable String id,
+            @RequestHeader("X-User-Id") String userId) {
+        return Result.success(favoriteService.setFavorite(id, userId, false));
     }
 
     @GetMapping("/api/v1/articles/{id}/favorite")
