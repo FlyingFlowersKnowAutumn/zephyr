@@ -132,6 +132,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/user_db?stringtype=unspecified
       MAIL_USERNAME: ${MAIL_USERNAME:?MAIL_USERNAME 未在 .env 中设置}
       MAIL_PASSWORD: ${MAIL_PASSWORD:?MAIL_PASSWORD 未在 .env 中设置}
+      # 验证码邮件里的按钮/页脚链接指向它，缺省回落到本地地址
+      BLOG_BASE_URL: ${BLOG_BASE_URL:-http://127.0.0.1}
     volumes:
       - uploads_data:/app/uploads
     depends_on:

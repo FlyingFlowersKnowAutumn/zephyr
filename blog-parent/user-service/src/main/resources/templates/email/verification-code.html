@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="color-scheme" content="light" />
+  <meta name="supported-color-schemes" content="light" />
+  <title>微风日志验证码</title>
+</head>
+<!--
+  验证码邮件模板。
+  所有样式都是行内的：QQ 邮箱、Gmail、Outlook、网易邮箱会丢掉 <style> 块和外链 CSS，
+  只有内联样式和 table 布局是各客户端都认的。
+  由 EmailService 在发送时做字符串替换（预览文字、场景描述、数字格、有效期、年份、站点地址）。
+  注意：这个注释里不要写字面的双花括号占位符，否则会被一并替换掉。
+-->
+<body style="margin:0;padding:0;background-color:#eef2f7;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
+
+  <!-- 收件箱列表里显示的预览文字，正文里不可见 -->
+  <div style="display:none;font-size:1px;color:#eef2f7;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">
+    {{PREHEADER}}
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#eef2f7;">
+    <tr>
+      <td align="center" style="padding:36px 16px;">
+
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"
+               style="width:600px;max-width:600px;background-color:#ffffff;border:1px solid #e3ebf3;border-radius:14px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',Helvetica,Arial,sans-serif;">
+
+          <!-- 顶部强调条 -->
+          <tr>
+            <td height="4" style="height:4px;background-color:#3498db;background-image:linear-gradient(90deg,#3498db 0%,#5dade2 45%,#2c3e50 100%);font-size:0;line-height:0;">&nbsp;</td>
+          </tr>
+
+          <!-- 品牌区 -->
+          <tr>
+            <td style="padding:26px 34px 20px 34px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="left" style="font-size:20px;font-weight:700;color:#2c3e50;letter-spacing:0.3px;">
+                    Zéphyr
+                    <span style="font-size:13px;font-weight:400;color:#7f8c8d;letter-spacing:2px;margin-left:6px;">微风日志</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td align="left" style="padding-top:6px;font-size:12px;color:#a3b1bf;letter-spacing:0.5px;">
+                    记录技术成长 · 分享工程实践
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="padding:0 34px;">
+              <div style="height:1px;background-color:#eef2f7;font-size:0;line-height:0;">&nbsp;</div>
+            </td>
+          </tr>
+
+          <!-- 正文 -->
+          <tr>
+            <td style="padding:26px 34px 8px 34px;">
+              <p style="margin:0 0 10px 0;font-size:15px;color:#2c3e50;line-height:1.7;">您好，</p>
+              <p style="margin:0;font-size:14px;color:#55616e;line-height:1.8;">
+                {{SCENE_DESC}}，请在页面中输入下方验证码完成验证：
+              </p>
+            </td>
+          </tr>
+
+          <!-- 验证码 -->
+          <tr>
+            <td align="center" style="padding:22px 34px 6px 34px;">
+              <table role="presentation" cellpadding="0" cellspacing="8" border="0" align="center" style="margin:0 auto;">
+                <tr>{{CODE_CELLS}}</tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- 有效期 -->
+          <tr>
+            <td align="center" style="padding:16px 34px 0 34px;">
+              <span style="display:inline-block;padding:6px 14px;background-color:#f0f6fc;border-radius:999px;font-size:12px;color:#2d7fbf;line-height:1.4;">
+                验证码 {{EXPIRE_MINUTES}} 分钟内有效，请尽快使用
+              </span>
+            </td>
+          </tr>
+
+          <!-- 安全提示 -->
+          <tr>
+            <td style="padding:24px 34px 0 34px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                     style="background-color:#fffbeb;border-left:3px solid #f0b849;border-radius:6px;">
+                <tr>
+                  <td style="padding:12px 14px;font-size:12.5px;color:#8a6d3b;line-height:1.7;">
+                    若非本人操作，请直接忽略本邮件，您的账号不会受到任何影响。<br />
+                    为保障安全，请勿将此验证码告知他人。
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- 按钮 -->
+          <tr>
+            <td align="center" style="padding:26px 34px 30px 34px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
+                <tr>
+                  <td align="center" style="background-color:#3498db;border-radius:8px;">
+                    <a href="{{SITE_URL}}" target="_blank"
+                       style="display:inline-block;padding:11px 26px;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:8px;">
+                      前往 Zéphyr · 微风日志
+                    </a>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:14px 0 0 0;font-size:12px;color:#a3b1bf;line-height:1.6;">
+                按钮无法点击？请复制链接到浏览器打开：<br />
+                <a href="{{SITE_URL}}" target="_blank" style="color:#3498db;text-decoration:none;word-break:break-all;">{{SITE_HOST}}</a>
+              </p>
+            </td>
+          </tr>
+
+          <!-- 页脚 -->
+          <tr>
+            <td style="padding:18px 34px;background-color:#f8fafc;border-top:1px solid #eef2f7;">
+              <p style="margin:0;font-size:12px;color:#94a3b8;line-height:1.8;">
+                © {{YEAR}} Zéphyr · 微风日志　保留所有权利
+              </p>
+              <p style="margin:2px 0 0 0;font-size:12px;color:#b3c0cc;line-height:1.8;">
+                此邮件由系统自动发送，请勿直接回复。如非本人操作，无需做任何处理。
+              </p>
+            </td>
+          </tr>
+
+        </table>
+
+        <p style="margin:18px 0 0 0;font-size:11px;color:#a9b6c2;line-height:1.6;">
+          本邮件由 Zéphyr · 微风日志 系统发送
+        </p>
+
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>

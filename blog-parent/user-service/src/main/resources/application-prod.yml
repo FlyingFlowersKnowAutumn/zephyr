@@ -40,6 +40,8 @@ spring:
     username: ${MAIL_USERNAME}
     password: ${MAIL_PASSWORD}
     protocol: smtp
+    # 默认编码必须是 UTF-8，否则中文主题/正文在部分客户端会乱码
+    default-encoding: UTF-8
     properties:
       mail:
         smtp:
@@ -47,6 +49,9 @@ spring:
           starttls:
             enable: true
           required: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
   servlet:
     multipart:
       enabled: true

@@ -67,7 +67,7 @@ public class VerificationCodeService {
         }
 
         try {
-            emailService.sendVerificationCode(email, code);
+            emailService.sendVerificationCode(email, code, type);
         } catch (Exception e) {
             log.error("Failed to send verification code to {}", email, e);
             // 发信失败要让调用方知道，并作废这个码，不占用用户的日配额
