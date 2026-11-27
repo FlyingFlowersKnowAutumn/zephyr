@@ -175,7 +175,9 @@ async function getCaptcha() {
   }, 1000)
 
   try {
-    const type = isLoginMode.value && !isPasswordlessMode.value ? 'FORGOT_PASSWORD' : 'REGISTER'
+    // 这个按钮只出现在「免密登录」和「注册」两个表单里：
+    // 免密登录发的是登录验证码，注册发的是注册验证码，邮件文案靠它区分
+    const type = isPasswordlessMode.value ? 'PASSWORDLESS' : 'REGISTER'
     await authApi.sendCode({ email: targetEmail, type })
     ElMessage.success('验证码发送成功')
   } catch (error: any) {

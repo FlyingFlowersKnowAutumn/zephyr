@@ -32,7 +32,8 @@ export async function updatePassword(dto: UpdatePasswordDTO): Promise<Result<voi
 /**
  * 发送验证码
  * @param dto.email 邮箱地址
- * @param dto.type 验证码类型：REGISTER(注册) / FORGOT_PASSWORD(修改密码)
+ * @param dto.type 用途：REGISTER(注册) / FORGOT_PASSWORD(重置密码) / PASSWORDLESS(免密登录)
+ *                 注意只影响邮件文案，服务端按邮箱存码，同一邮箱同一时间是同一个码
  */
 /**
  * 免密登录（邮箱+验证码），未注册自动创建账号

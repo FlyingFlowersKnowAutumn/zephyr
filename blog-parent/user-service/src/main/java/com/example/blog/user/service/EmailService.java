@@ -77,7 +77,7 @@ public class EmailService {
             }
 
             mailSender.send(message);
-            log.info("Verification code mail sent to: {}", toEmail);
+            log.info("Verification code mail sent to: {} (scene={})", toEmail, type.isEmpty() ? "UNKNOWN" : type);
         } catch (Exception e) {
             log.error("Failed to send verification code to: {}", toEmail, e);
             throw new RuntimeException("邮件发送失败", e);

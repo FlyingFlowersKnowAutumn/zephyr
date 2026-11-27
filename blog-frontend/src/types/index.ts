@@ -37,7 +37,8 @@ export interface UpdatePasswordDTO {
  */
 export interface SendCodeDTO {
   email: string        // 邮箱
-  type: 'REGISTER' | 'FORGOT_PASSWORD' // 验证码类型
+  // 验证码用途：注册 / 重置密码 / 免密登录（只影响邮件文案，不影响校验）
+  type: 'REGISTER' | 'FORGOT_PASSWORD' | 'PASSWORDLESS'
 }
 
 /**
