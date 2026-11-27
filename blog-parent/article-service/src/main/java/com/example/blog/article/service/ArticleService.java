@@ -1,5 +1,7 @@
 package com.example.blog.article.service;
 
+import com.example.blog.article.client.InteractionCascadeClient;
+import com.example.blog.article.client.UserFileClient;
 import com.example.blog.article.entity.Article;
 import com.example.blog.article.entity.Article.ArticleStatus;
 import com.example.blog.article.entity.ArticleTagMap;
@@ -20,6 +22,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.text.Normalizer;
 import java.time.LocalDateTime;
@@ -39,6 +43,8 @@ public class ArticleService {
     private final ArticleTagMapRepository articleTagMapRepository;
     private final CategoryService categoryService;
     private final TagService tagService;
+    private final InteractionCascadeClient interactionCascadeClient;
+    private final UserFileClient userFileClient;
 
     private static final Pattern NON_ALPHANUMERIC = Pattern.compile("[^a-z0-9-]");
     private static final Pattern MULTIPLE_HYPHENS = Pattern.compile("-+");
@@ -302,6 +308,53 @@ public class ArticleService {
 
         articleRepository.delete(article);
         log.info("Article deleted: id={}, title={}", id, article.getTitle());
+
+        schedulePostDeleteCleanup(article.getId(), article.getCoverImage());
+    }
+
+    /**
+     * 事务提交之后再清理「这篇文章的从属数据」。
+     *
+     * <p>为什么放在 afterCommit：删文章是本地事务，而评论/点赞/收藏在另一个库、
+     * 图片文件在另一个服务的卷上，都回滚不了。如果先删评论、文章删除最后却回滚了，
+     * 丢的是用户看得见的数据；反过来先删文章再删互动，最坏只是留下不可见的孤儿数据，
+     * 能用脚本扫出来清掉。宁可删少了不删错。
+     */
+    private void schedulePostDeleteCleanup(String articleId, String coverImage) {
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            cleanupAfterDelete(articleId, coverImage);
+            return;
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                cleanupAfterDelete(articleId, coverImage);
+            }
+        });
+    }
+
+    private void cleanupAfterDelete(String articleId, String coverImage) {
+        java.util.Set<String> candidates = new java.util.LinkedHashSet<>();
+        if (coverImage != null && !coverImage.isBlank()) {
+            candidates.add(coverImage);
+        }
+        candidates.addAll(interactionCascadeClient.purgeArticleInteractions(articleId));
+
+        for (String url : candidates) {
+            if (url == null || url.isBlank()) {
+                continue;
+            }
+            try {
+                long otherRefs = articleRepository.countOtherReferences(articleId, url);
+                if (otherRefs > 0) {
+                    log.info("Skip deleting {}: still referenced by {} other article(s)", url, otherRefs);
+                    continue;
+                }
+                userFileClient.deleteUploadedFile(url);
+            } catch (Exception e) {
+                log.warn("Failed to clean up file {} of article {}: {}", url, articleId, e.getMessage());
+            }
+        }
     }
 
     @Transactional

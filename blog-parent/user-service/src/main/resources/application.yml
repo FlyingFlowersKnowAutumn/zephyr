@@ -88,3 +88,8 @@ security:
 logging:
   level:
     com.example.blog.user: DEBUG
+
+interaction:
+  service:
+    # 内部接口基地址（走容器服务名，不经网关）；本地直跑时可改成 http://localhost:8003/api/v1/internal
+    url: ${INTERACTION_SERVICE_URL:http://interaction-service:8003/api/v1/internal}

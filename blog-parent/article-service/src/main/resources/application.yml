@@ -33,3 +33,13 @@ logging:
   level:
     com.example.blog.article: DEBUG
     org.hibernate.SQL: DEBUG
+
+interaction:
+  service:
+    # 内部接口基地址：文章删除后清互动数据用（容器服务名直连，不经网关）
+    url: ${INTERACTION_SERVICE_URL:http://interaction-service:8003/api/v1/internal}
+
+user:
+  service:
+    # 内部接口基地址：删文章后回收上传文件用
+    url: ${USER_SERVICE_URL:http://user-service:8002/api/v1/internal}

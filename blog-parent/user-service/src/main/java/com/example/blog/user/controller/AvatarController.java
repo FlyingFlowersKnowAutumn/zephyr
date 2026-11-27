@@ -2,6 +2,7 @@ package com.example.blog.user.controller;
 
 import com.example.blog.common.Result;
 import com.example.blog.common.dto.UserProfileDTO;
+import com.example.blog.user.client.InteractionInternalClient;
 import com.example.blog.user.service.FileUploadService;
 import com.example.blog.user.service.JwtService;
 import com.example.blog.user.service.UserProfileService;
@@ -26,6 +27,7 @@ public class AvatarController {
     private final FileUploadService fileUploadService;
     private final UserProfileService userProfileService;
     private final JwtService jwtService;
+    private final InteractionInternalClient interactionInternalClient;
 
     @PostMapping("/{userId}/avatar")
     public Result<Map<String, String>> uploadAvatar(
@@ -47,7 +49,10 @@ public class AvatarController {
                 .build());
 
         fileUploadService.deleteOldAvatar(oldAvatarUrl);
-        
+
+        // 旧头像文件已经删了，留言板里的快照必须同步刷新，否则兜底会指向不存在的文件
+        interactionInternalClient.syncAvatarSnapshot(userId, avatarUrl);
+
         Map<String, String> result = new HashMap<>();
         result.put("avatarUrl", avatarUrl);
         return Result.success(result);

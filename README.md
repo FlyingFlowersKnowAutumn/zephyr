@@ -169,6 +169,7 @@ CI 配置见 `.github/workflows/ci.yml`。
 | `scripts/release.sh` | 带质量门禁的发布：测试 → 类型检查 → 构建 → 备份 → 启动 → 健康检查 |
 | `scripts/backup.sh` | 备份三个业务库与上传目录，并清理过期备份 |
 | `scripts/reconcile-counts.ps1` | 校验并修复文章的评论数 / 点赞数（支持 `-DryRun` 只检查） |
+| `scripts/cleanup-uploads.ps1` | 扫描上传目录，找出没有被任何记录引用的文件并清理（支持 `-Mode report` 只报告） |
 
 ## 说明
 

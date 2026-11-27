@@ -94,4 +94,14 @@ public interface ArticleRepository extends JpaRepository<Article, String> {
 
     @Query("SELECT MAX(COALESCE(a.updatedAt, a.publishedAt, a.createdAt)) FROM Article a WHERE a.status = :status")
     LocalDateTime findLatestArticleTime(@Param("status") ArticleStatus status);
+
+    /**
+     * 除指定文章外，还有多少篇文章在引用这个上传文件（封面或正文里出现）。
+     *
+     * <p>删文章回收文件前用它做最后一道校验：只要还有别的文章在用，就不能删。
+     * 每次上传生成的都是新的 UUID 文件名，正常情况下不会共享，但正文里手动复用同一张图是可能的。
+     */
+    @Query("SELECT COUNT(a) FROM Article a WHERE a.id <> :articleId " +
+            "AND (a.coverImage = :url OR a.content LIKE CONCAT('%', :url, '%'))")
+    long countOtherReferences(@Param("articleId") String articleId, @Param("url") String url);
 }

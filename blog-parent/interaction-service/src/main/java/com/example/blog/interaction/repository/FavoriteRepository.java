@@ -42,4 +42,9 @@ public interface FavoriteRepository extends JpaRepository<Favorite, UUID> {
 
     @Query("SELECT COUNT(f) FROM Favorite f WHERE f.userId = :userId")
     long countByUserId(@Param("userId") UUID userId);
+
+    /** 物理删除某篇文章的全部收藏记录（删文章时级联清理）。 */
+    @Modifying
+    @Query("DELETE FROM Favorite f WHERE f.articleId = :articleId")
+    int deleteByArticleId(@Param("articleId") UUID articleId);
 }

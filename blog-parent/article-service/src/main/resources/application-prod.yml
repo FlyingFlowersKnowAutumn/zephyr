@@ -45,3 +45,13 @@ logging:
     org.hibernate.SQL: WARN
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{traceId:-no-trace}] %logger{36} - %msg%n"
+
+interaction:
+  service:
+    # 文章删除后清互动数据用的内部接口
+    url: ${INTERACTION_SERVICE_URL:http://interaction-service:8003/api/v1/internal}
+
+user:
+  service:
+    # 删文章后回收上传文件用的内部接口
+    url: ${USER_SERVICE_URL:http://user-service:8002/api/v1/internal}

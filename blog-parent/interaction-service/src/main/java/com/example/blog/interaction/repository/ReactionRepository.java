@@ -44,4 +44,9 @@ public interface ReactionRepository extends JpaRepository<Reaction, UUID> {
 
     @Query("SELECT COUNT(r) FROM Reaction r WHERE r.userId = :userId")
     long countByUserId(@Param("userId") UUID userId);
+
+    /** 物理删除某篇文章的全部点赞记录（删文章时级联清理）。 */
+    @Modifying
+    @Query("DELETE FROM Reaction r WHERE r.articleId = :articleId")
+    int deleteByArticleId(@Param("articleId") UUID articleId);
 }

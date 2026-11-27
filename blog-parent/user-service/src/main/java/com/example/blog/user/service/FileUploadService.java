@@ -62,29 +62,43 @@ public class FileUploadService {
     }
 
     public void deleteOldAvatar(String avatarUrl) {
-        if (avatarUrl == null || !avatarUrl.startsWith(baseUrl)) {
-            return;
+        deleteUploadedFile(avatarUrl);
+    }
+
+    /**
+     * 删除一个已上传的文件（头像、封面、正文图、评论图都用这个）。
+     *
+     * <p>只接受本服务自己生成的 {@code /uploads/...} 路径：其它前缀（外链、空白）直接忽略，
+     * 规范化后必须仍在上传根目录内，防止 {@code ../../} 穿越。
+     *
+     * @return 真的删掉了返回 true；路径非法或文件不存在返回 false
+     */
+    public boolean deleteUploadedFile(String fileUrl) {
+        if (fileUrl == null || !fileUrl.startsWith(baseUrl)) {
+            return false;
         }
         try {
             Path root = Paths.get(uploadPath).toAbsolutePath().normalize();
 
-            String relativePath = avatarUrl.substring(baseUrl.length());
+            String relativePath = fileUrl.substring(baseUrl.length());
             // 去掉前导分隔符，否则 resolve 会把它当成绝对路径
             String cleaned = relativePath.replaceFirst("^[/\\\\]+", "");
             Path target = root.resolve(cleaned).normalize();
 
             // 关键校验：规范化之后必须仍在上传根目录内，防止 ../../ 穿越
             if (!target.startsWith(root)) {
-                log.warn("Blocked path traversal attempt on avatar delete: {}", avatarUrl);
-                return;
+                log.warn("Blocked path traversal attempt on file delete: {}", fileUrl);
+                return false;
             }
 
             boolean deleted = Files.deleteIfExists(target);
             if (deleted) {
-                log.info("Old avatar deleted: {}", avatarUrl);
+                log.info("Uploaded file deleted: {}", fileUrl);
             }
+            return deleted;
         } catch (IOException e) {
-            log.warn("Failed to delete old avatar: {}", avatarUrl, e);
+            log.warn("Failed to delete uploaded file: {}", fileUrl, e);
+            return false;
         }
     }
 
