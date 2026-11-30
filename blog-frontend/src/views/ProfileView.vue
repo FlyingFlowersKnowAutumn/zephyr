@@ -1595,13 +1595,16 @@ async function loadFavoritedArticles() {
   padding: 1rem 1.25rem;
   text-decoration: none;
   color: inherit;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
 
+  /*
+   * 悬停只做「描边变蓝 + 底色微亮」，不加 box-shadow、不做位移。
+   * 原来用 rgba(255,255,255,0.5) + 0 4px 20px 阴影 + translateX(8px)，
+   * 在半透明的玻璃面板上会糊出一块边缘发灰的长方形，也会把卡片推出栏宽。
+   */
   &:hover {
-    background: rgba(255, 255, 255, 0.5);
-    border-color: rgba(255, 255, 255, 0.4);
-    transform: translateX(8px);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    background: rgba(255, 255, 255, 0.42);
+    border-color: rgba(74, 144, 217, 0.45);
   }
 
   .article-card-content {
