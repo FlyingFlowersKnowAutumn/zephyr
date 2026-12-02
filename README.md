@@ -170,6 +170,35 @@ CI 配置见 `.github/workflows/ci.yml`。
 | `scripts/backup.sh` | 备份三个业务库与上传目录，并清理过期备份 |
 | `scripts/reconcile-counts.ps1` | 校验并修复文章的评论数 / 点赞数（支持 `-DryRun` 只检查） |
 | `scripts/cleanup-uploads.ps1` | 扫描上传目录，找出没有被任何记录引用的文件并清理（支持 `-Mode report` 只报告） |
+| `scripts/export-logs.ps1` | 把容器日志增量导出到本地（默认 `E:\blog\log\访问日志`），关机前跑一次 |
+
+### 关机前导出日志
+
+容器的日志只存在容器里，`docker compose up` / 改配置 / 重启之后就会被清空。关机前执行一次：
+
+```powershell
+# 只导出
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\export-logs.ps1
+
+# 导出后顺便停掉容器（代替手动去 Docker Desktop 点 stop）
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\export-logs.ps1 -StopContainers
+```
+
+也可以直接双击 `scripts\export-logs.bat`。
+
+导出**只保留有价值的部分**：
+
+- 保留：所有 `4xx` / `5xx`（`401` 鉴权失败、`403`、`404` 资源缺失、`405`、`429`、`500`…）
+- 保留：探测路径**没有**返回 404 的（说明 nginx 的拦截规则被绕过了，属于要立刻查的事）
+- 保留：Java 服务里的 `WARN` / `ERROR` / `Exception`（业务异常、网关限流、服务发现失败…）
+- 丢掉：全部 `2xx` / `3xx`，包括正常页面、接口和静态资源
+- 丢掉：被拦下的例行扫描（状态 404 且路径命中 nginx 那三条 `return 404` 规则，每天几百条 `/.env`、`/.git/config`、`*.php`）
+- 丢掉：框架启动噪音（`BeanPostProcessorChecker`、`open-in-view`、Nacos 客户端、Spring Cloud LoadBalancer 的 Caffeine 警告等）
+
+增量靠 `<OutDir>\.state.json` 记录时间戳，重复运行不会重复写同一行；超过 60 天的文件自动压缩成 `.zip`。
+
+导出文件的每一行开头就是**真实访客 IP**（来自 `CF-Connecting-IP`，见 `blog-frontend/nginx.conf` 的 `log_format blog`），不是 Cloudflare 隧道容器的内网地址，所以能直接定位到来源。
+
 
 ## 说明
 
